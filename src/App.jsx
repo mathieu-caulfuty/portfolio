@@ -9,6 +9,7 @@ import {
   Works,
 } from './components';
 import ProjectDetail from './components/ProjectDetail';
+import { Analytics } from '@vercel/analytics/react';
 
 const App = () => {
   const [isLight, setIsLight] = useState(() => {
@@ -49,6 +50,7 @@ const App = () => {
           />
           <Route path="/projects/:slug" element={<ProjectDetail isLight={isLight} />} />
         </Routes>
+        <Analytics/>
       </div>
     </BrowserRouter>
   );
