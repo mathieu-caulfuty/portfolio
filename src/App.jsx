@@ -28,11 +28,18 @@ const App = () => {
     <BrowserRouter>
       <div
         className={`${
-          isLight
-            ? 'light bg-slate-50 bg-hero-pattern-light'
-            : 'dark bg-primary bg-hero-pattern'
-        } relative z-0 min-h-screen bg-cover bg-center bg-no-repeat bg-fixed transition-colors duration-300`}
+          isLight ? 'light bg-slate-50' : 'dark bg-primary'
+        } relative z-0 min-h-screen transition-colors duration-300`}
       >
+        {/* Crisp mobile glow + desktop hero pattern (fixes iOS Safari bg-fixed zoom bug) */}
+        <div
+          aria-hidden="true"
+          className={`fixed inset-0 -z-10 pointer-events-none bg-cover bg-center bg-no-repeat ${
+            isLight
+              ? 'bg-[radial-gradient(ellipse_at_top,_rgba(0,82,255,0.10),_transparent_65%)] md:bg-hero-pattern-light'
+              : 'bg-[radial-gradient(ellipse_at_top,_rgba(0,82,255,0.22),_transparent_65%)] md:bg-hero-pattern'
+          }`}
+        />
         <Navbar isLight={isLight} toggleTheme={toggleTheme} />
 
         <Routes>
