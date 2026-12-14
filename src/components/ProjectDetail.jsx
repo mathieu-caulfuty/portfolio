@@ -74,6 +74,18 @@ const ProjectDetail = ({ isLight }) => {
             </span>
           ))}
         </div>
+        {project.githubUrl && (
+          <div className="mt-6">
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white text-sm font-semibold transition-colors shadow-sm"
+            >
+              View System Architecture on GitHub →
+            </a>
+          </div>
+        )}
       </motion.div>
 
       {/* Interactive Workflow Visual */}

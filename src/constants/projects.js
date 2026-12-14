@@ -1,30 +1,41 @@
 export const projects = [
   {
     slug: 'multilingual-restaurant-voice-agent',
-    category: 'AI Architecture & Full-Stack',
-    title: 'Multilingual AI Voice Ordering System for Restaurants',
+    // Keep your existing slug here!
+    category: "AI Voice & Multi-Tenant Automation",
+    title: "Multilingual AI Voice Ordering Platform",
     tagline:
-      'A duplicable, multi-language AI voice architecture (French, English, Hebrew) that takes phone orders, calculates totals, and outputs structured JSON in minutes.',
-    tags: ['Retell AI', 'Twilio', 'FastAPI (Python)', 'Supabase', 'Airtable', 'Railway'],
+      "A repeatable, multi-tenant voice ordering system supporting French, English, and Hebrew—managed entirely by non-technical operators from Airtable.",
+    githubUrl:
+      "https://github.com/mathieu-caulfuty/multilingual-voice-ai-architecture",
+    tags: [
+      "Retell AI",
+      "FastAPI",
+      "Claude API",
+      "Supabase",
+      "Airtable",
+      "Twilio",
+      "Railway",
+    ],
     nonTechnical: {
       problem:
-        'Restaurants miss high-intent takeout and delivery orders during rush hours, and building a custom voice bot from scratch for every new location is too slow and expensive to scale.',
+        "Busy restaurants lose orders during peak hours and struggle to serve callers across multiple languages, while onboarding each new venue's menu, modifiers, and hours manually is too slow to scale.",
       value:
-        'Designed a reusable, multi-tenant voice ordering architecture where new restaurants can be onboarded in minutes via Airtable—complete with automatic language detection, order confirmation, and ~€235–€455/mo unit-cost modeling for 3,000 call minutes.',
+        "Built a repeatable platform where non-technical teams manage everything from Airtable—uploading a raw PDF menu, setting opening hours and payment rules, and deploying a multilingual phone ordering agent (FR/EN/HE) in minutes.",
       outcome:
-        'Delivered a scalable Phase 1 system ready for pilot deployment, capable of handling concurrent calls and outputting POS-ready JSON, WhatsApp, or SMS orders.',
+        "Automated end-to-end onboarding—parsing 100+ menu items and 380+ modifiers from a single PDF with a 95/100 automated QA score—while handling real-time orders, prep-time checks, and SMS payment links 24/7.",
     },
     technical: {
       architecture:
-        'Decoupled 5-layer stack: Twilio (telephony) → Retell AI (speech-to-speech & dialogue) → FastAPI on Railway (business logic & cart math) → PostgreSQL/Supabase (orders, call logs & analytics) + Airtable (no-code restaurant & menu config).',
+        "A Retell AI Dispatcher routes inbound Twilio calls to dedicated FR, EN, and HE ordering agents backed by a modular FastAPI backend on Railway, an 8-table PostgreSQL database on Supabase, an Anthropic Claude PDF-ingestion pipeline, and a 7-table Airtable Operations Hub connected via 4 authenticated webhooks.",
       logic: [
-        'Inbound call hits Twilio and routes to a Retell AI voice agent that greets the caller and detects the language (French, English, or Hebrew).',
-        'FastAPI backend loads the restaurant menu and rules configured in Airtable, validates items, handles order modifications, and calculates accurate cart totals.',
-        'Once confirmed verbally, the backend persists the order and call metrics (duration, order count, estimated revenue) in Supabase PostgreSQL.',
-        'Transmits the confirmed order via structured JSON (for future POS integration), WhatsApp, or SMS.',
+        "Zero-Code Multi-Tenant Ops: Operators trigger venue provisioning (create_base), config/menu sync (synchro), PDF ingestion (import_menu), and daily KPI reporting (stats_daily) directly from Airtable via x-admin-secret webhooks with live synced/error write-back.",
+        "Claude PDF Menu Ingestion & QA: Uploading a raw PDF menu triggers FastAPI to chunk and parse categories, items, prices, and options via the Anthropic Claude API into Supabase, returning an automated 0–100 QA score and item/option counts.",
+        "Context-Optimized Voice Routing: The Dispatcher hands off to a language-specific agent that calls start_call_session and load_restaurant_context to fetch hours, payment rules, and categories only—keeping voice latency low.",
+        "14-Tool Deterministic Order State Machine: Calls search_menu_item (matching via short_spoken_name and recognition_hints) to resolve strict item codes, validates options with get_item_options, checks prep times against per-day hours via check_pickup_time, and filters payment options by pickup vs. delivery before finalize_order.",
       ],
       challenges:
-        'Separating business logic from the voice layer so onboarding a new restaurant requires zero code changes—only adding a record in Airtable, linking a Twilio number, and spinning up the agent.',
+        "Preventing LLM hallucinations on large menus and handling speech-to-text pronunciation errors across three languages. Solved by enforcing strict backend item codes, separating category browsing from targeted item search, and adding an automated QA scoring step to verify every PDF menu import before going live.",
     },
   },
     {
