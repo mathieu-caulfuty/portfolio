@@ -18,7 +18,7 @@ const content = {
     statusLive: 'Live call — ask anything about me',
     statusIdle: 'Powered by Retell AI',
     badgeLive: 'Live',
-    badgeIdle: 'Voice AI',
+    badgeIdle: 'English only',
     startCall: '🎙️ Start Voice Call',
     unmute: 'Unmute Mic',
     mute: 'Mute Mic',
@@ -61,7 +61,7 @@ const content = {
     statusLive: 'Appel en cours — posez vos questions',
     statusIdle: 'Propulsé par Retell AI',
     badgeLive: 'En direct',
-    badgeIdle: 'IA Vocale',
+    badgeIdle: 'FR uniquement',
     startCall: "🎙️ Démarrer l'appel vocal",
     unmute: 'Réactiver le micro',
     mute: 'Couper le micro',
@@ -109,7 +109,10 @@ const Hero = ({ isLight }) => {
   const startVoiceCall = () => {
     setErrorMsg('');
     const publicKey = import.meta.env.VITE_RETELL_PUBLIC_KEY;
-    const agentId = import.meta.env.VITE_RETELL_AGENT_ID;
+    const agentId =
+      lang === 'fr'
+        ? import.meta.env.VITE_RETELL_AGENT_ID_FR
+        : import.meta.env.VITE_RETELL_AGENT_ID_EN || import.meta.env.VITE_RETELL_AGENT_ID;
 
     if (!publicKey || !agentId) {
       setErrorMsg(t.errMissingEnv);
