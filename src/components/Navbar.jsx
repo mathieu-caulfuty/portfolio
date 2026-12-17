@@ -74,7 +74,7 @@ const Navbar = ({ isLight, toggleTheme }) => {
               title={isLight ? 'Dark mode' : 'Light mode'}
               className="w-10 h-10 rounded-full flex items-center justify-center border border-secondary/30 hover:border-[#0052FF] transition-colors"
             >
-              <span className="text-xl">{isLight ? '🌙' : '☀️'}</span>
+              <span className="text-xl">{isLight ? '☀️' : '🌙'}</span>
             </button>
           </li>
         </ul>
@@ -86,7 +86,7 @@ const Navbar = ({ isLight, toggleTheme }) => {
             aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
             className="w-10 h-10 rounded-full flex items-center justify-center border border-secondary/30"
           >
-            <span className="text-xl">{isLight ? '🌙' : '☀️'}</span>
+            <span className="text-xl">{isLight ? '☀️' : '🌙'}</span>
           </button>
 
           <img
