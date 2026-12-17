@@ -1,12 +1,52 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { projects } from '../constants/projects';
+import { getProjects } from '../constants/projects';
+import { useLanguage } from '../context/LanguageContext';
 import ProjectVisual from './ProjectVisual';
+
+const content = {
+  en: {
+    notFound: 'Project not found',
+    back: 'Back to portfolio',
+    githubCta: 'View System Architecture on GitHub →',
+    businessOverview: 'Business Overview',
+    technicalDeepDive: 'Technical Deep-Dive',
+    switchHint: 'Switch perspectives depending on what you want to explore.',
+    businessTab: 'Business View',
+    technicalTab: 'Technical View',
+    problem: 'The Problem',
+    solution: 'The Solution',
+    impact: 'The Impact',
+    architecture: 'Architecture',
+    logic: 'Step-by-Step Logic',
+    challenges: 'Key Challenges Solved',
+  },
+  fr: {
+    notFound: 'Projet introuvable',
+    back: 'Retour au portfolio',
+    githubCta: "Voir l'architecture système sur GitHub →",
+    businessOverview: 'Vue Métier',
+    technicalDeepDive: 'Vue Technique',
+    switchHint: 'Changez de perspective selon ce que vous souhaitez explorer.',
+    businessTab: 'Vue Métier',
+    technicalTab: 'Vue Technique',
+    problem: 'Le Problème',
+    solution: 'La Solution',
+    impact: "L'Impact",
+    architecture: 'Architecture',
+    logic: 'Logique Étape par Étape',
+    challenges: 'Défis Techniques Résolus',
+  },
+};
 
 const ProjectDetail = ({ isLight }) => {
   const { slug } = useParams();
+  const { lang } = useLanguage();
+  const t = content[lang] || content.en;
   const [viewMode, setViewMode] = useState('business'); // 'business' | 'technical'
+
+  const projects = getProjects(lang);
   const project = projects.find((p) => p.slug === slug);
 
   useEffect(() => {
@@ -18,10 +58,10 @@ const ProjectDetail = ({ isLight }) => {
     return (
       <section className="max-w-4xl mx-auto px-6 pt-36 pb-20 text-center">
         <h1 className={`text-3xl font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-          Project not found
+          {t.notFound}
         </h1>
         <Link to="/" className="inline-block mt-6 text-[#0052FF] font-semibold hover:underline">
-          ← Back to portfolio
+          ← {t.back}
         </Link>
       </section>
     );
@@ -39,7 +79,7 @@ const ProjectDetail = ({ isLight }) => {
         to="/"
         className="inline-flex items-center gap-2 text-sm font-semibold text-[#0052FF] hover:underline mb-8"
       >
-        <span>←</span> Back to portfolio
+        <span>←</span> {t.back}
       </Link>
 
       {/* Header */}
@@ -74,6 +114,7 @@ const ProjectDetail = ({ isLight }) => {
             </span>
           ))}
         </div>
+
         {project.githubUrl && (
           <div className="mt-6">
             <a
@@ -82,7 +123,7 @@ const ProjectDetail = ({ isLight }) => {
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white text-sm font-semibold transition-colors shadow-sm"
             >
-              View System Architecture on GitHub →
+              {t.githubCta}
             </a>
           </div>
         )}
@@ -95,10 +136,10 @@ const ProjectDetail = ({ isLight }) => {
       <div className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className={`text-2xl font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-            {viewMode === 'business' ? 'Business Overview' : 'Technical Deep-Dive'}
+            {viewMode === 'business' ? t.businessOverview : t.technicalDeepDive}
           </h2>
           <p className={`text-sm mt-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-            Switch perspectives depending on what you want to explore.
+            {t.switchHint}
           </p>
         </div>
 
@@ -118,7 +159,7 @@ const ProjectDetail = ({ isLight }) => {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            Business View
+            {t.businessTab}
           </button>
           <button
             type="button"
@@ -131,7 +172,7 @@ const ProjectDetail = ({ isLight }) => {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            Technical View
+            {t.technicalTab}
           </button>
         </div>
       </div>
@@ -147,21 +188,21 @@ const ProjectDetail = ({ isLight }) => {
         {viewMode === 'business' ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className={cardClass}>
-              <p className="text-[#0052FF] text-xs uppercase font-semibold tracking-wider">The Problem</p>
+              <p className="text-[#0052FF] text-xs uppercase font-semibold tracking-wider">{t.problem}</p>
               <p className={`mt-3 leading-7 text-sm ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
                 {project.nonTechnical.problem}
               </p>
             </div>
 
             <div className={cardClass}>
-              <p className="text-[#0052FF] text-xs uppercase font-semibold tracking-wider">The Solution</p>
+              <p className="text-[#0052FF] text-xs uppercase font-semibold tracking-wider">{t.solution}</p>
               <p className={`mt-3 leading-7 text-sm ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
                 {project.nonTechnical.value}
               </p>
             </div>
 
             <div className={cardClass}>
-              <p className="text-[#0052FF] text-xs uppercase font-semibold tracking-wider">The Impact</p>
+              <p className="text-[#0052FF] text-xs uppercase font-semibold tracking-wider">{t.impact}</p>
               <p className={`mt-3 leading-7 text-sm ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
                 {project.nonTechnical.outcome}
               </p>
@@ -171,7 +212,7 @@ const ProjectDetail = ({ isLight }) => {
           <div className={`${cardClass} space-y-6`}>
             <div>
               <h3 className={`text-lg font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                Architecture
+                {t.architecture}
               </h3>
               <p className={`mt-2 leading-7 ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
                 {project.technical.architecture}
@@ -180,12 +221,12 @@ const ProjectDetail = ({ isLight }) => {
 
             <div>
               <h3 className={`text-lg font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                Step-by-Step Logic
+                {t.logic}
               </h3>
               <ol className="mt-3 space-y-3">
                 {project.technical.logic.map((step, i) => (
                   <li
-                    key={step}
+                    key={i}
                     className={`flex items-start gap-3 leading-7 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}
                   >
                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#0052FF]/15 text-[#0052FF] text-xs font-bold shrink-0 mt-0.5">
@@ -199,7 +240,7 @@ const ProjectDetail = ({ isLight }) => {
 
             <div>
               <h3 className={`text-lg font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                Key Challenges Solved
+                {t.challenges}
               </h3>
               <p className={`mt-2 leading-7 ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
                 {project.technical.challenges}

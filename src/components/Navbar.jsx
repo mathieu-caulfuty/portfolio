@@ -3,15 +3,17 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { styles } from '../styles';
 import { navLinks } from '../constants';
 import { menu, close } from '../assets';
+import { useLanguage } from '../context/LanguageContext';
 
 const Navbar = ({ isLight, toggleTheme }) => {
   const [active, setActive] = useState('');
   const [toggle, setToggle] = useState(false);
+  const { lang, toggleLang } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleNavClick = (link) => {
-    setActive(link.title);
+    setActive(link.id);
     setToggle(false);
 
     const scrollToSection = () => {
@@ -26,6 +28,48 @@ const Navbar = ({ isLight, toggleTheme }) => {
       scrollToSection();
     }
   };
+
+  const getLinkTitle = (link) =>
+    typeof link.title === 'string' ? link.title : link.title[lang] || link.title.en;
+
+  const langSwitcher = (
+    <div
+      className={`inline-flex items-center p-0.5 rounded-full border text-xs font-semibold ${
+        isLight
+          ? 'bg-slate-100 border-slate-200'
+          : 'bg-[#111827] border-secondary/30'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => toggleLang('fr')}
+        aria-label="Passer en français"
+        className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+          lang === 'fr'
+            ? 'bg-[#0052FF] text-white'
+            : isLight
+            ? 'text-slate-600 hover:text-slate-900'
+            : 'text-slate-400 hover:text-white'
+        }`}
+      >
+        FR
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleLang('en')}
+        aria-label="Switch to English"
+        className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+          lang === 'en'
+            ? 'bg-[#0052FF] text-white'
+            : isLight
+            ? 'text-slate-600 hover:text-slate-900'
+            : 'text-slate-400 hover:text-white'
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  );
 
   return (
     <nav
@@ -50,12 +94,12 @@ const Navbar = ({ isLight, toggleTheme }) => {
         </Link>
 
         {/* Desktop Nav */}
-        <ul className="list-none hidden sm:flex flex-row gap-10 items-center">
+        <ul className="list-none hidden sm:flex flex-row gap-8 items-center">
           {navLinks.map((link) => (
             <li
               key={link.id}
               className={`${
-                active === link.title
+                active === link.id
                   ? 'text-[#0052FF] font-semibold'
                   : isLight
                   ? 'text-slate-700 hover:text-[#0052FF]'
@@ -63,16 +107,34 @@ const Navbar = ({ isLight, toggleTheme }) => {
               } text-[18px] font-medium cursor-pointer transition-colors`}
               onClick={() => handleNavClick(link)}
             >
-              <span>{link.title}</span>
+              <span>{getLinkTitle(link)}</span>
             </li>
           ))}
+
+          <li>{langSwitcher}</li>
 
           <li>
             <button
               onClick={toggleTheme}
-              aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-              title={isLight ? 'Dark mode' : 'Light mode'}
-              className="w-10 h-10 rounded-full flex items-center justify-center border border-secondary/30 hover:border-[#0052FF] transition-colors"
+              aria-label={
+                lang === 'fr'
+                  ? isLight
+                    ? 'Passer en mode sombre'
+                    : 'Passer en mode clair'
+                  : isLight
+                  ? 'Switch to dark mode'
+                  : 'Switch to light mode'
+              }
+              title={
+                lang === 'fr'
+                  ? isLight
+                    ? 'Mode sombre'
+                    : 'Mode clair'
+                  : isLight
+                  ? 'Dark mode'
+                  : 'Light mode'
+              }
+              className="w-10 h-10 rounded-full flex items-center justify-center border border-secondary/30 hover:border-[#0052FF] transition-colors cursor-pointer"
             >
               <span className="text-xl">{isLight ? '☀️' : '🌙'}</span>
             </button>
@@ -80,13 +142,23 @@ const Navbar = ({ isLight, toggleTheme }) => {
         </ul>
 
         {/* Mobile Nav */}
-        <div className="sm:hidden flex flex-1 justify-end items-center gap-4">
+        <div className="sm:hidden flex flex-1 justify-end items-center gap-3">
+          {langSwitcher}
+
           <button
             onClick={toggleTheme}
-            aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-            className="w-10 h-10 rounded-full flex items-center justify-center border border-secondary/30"
+            aria-label={
+              lang === 'fr'
+                ? isLight
+                  ? 'Passer en mode sombre'
+                  : 'Passer en mode clair'
+                : isLight
+                ? 'Switch to dark mode'
+                : 'Switch to light mode'
+            }
+            className="w-9 h-9 rounded-full flex items-center justify-center border border-secondary/30"
           >
-            <span className="text-xl">{isLight ? '☀️' : '🌙'}</span>
+            <span className="text-lg">{isLight ? '☀️' : '🌙'}</span>
           </button>
 
           <img
@@ -110,7 +182,7 @@ const Navbar = ({ isLight, toggleTheme }) => {
                 <li
                   key={link.id}
                   className={`${
-                    active === link.title
+                    active === link.id
                       ? 'text-[#0052FF] font-semibold'
                       : isLight
                       ? 'text-slate-700 hover:text-[#0052FF]'
@@ -118,7 +190,7 @@ const Navbar = ({ isLight, toggleTheme }) => {
                   } font-medium cursor-pointer text-[16px] transition-colors`}
                   onClick={() => handleNavClick(link)}
                 >
-                  <span>{link.title}</span>
+                  <span>{getLinkTitle(link)}</span>
                 </li>
               ))}
             </ul>

@@ -2,34 +2,109 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { RetellClient } from 'retell-client-js-sdk';
 import { styles } from '../styles';
+import { useLanguage } from '../context/LanguageContext';
 
-const agentPrompts = [
-  {
-    id: 'why',
-    question: 'Why tech + business?',
-    answer:
-      "I started with IT systems and automation, then realized technology only matters when it solves a real business problem. I enjoy translating between technical architecture and concrete business value.",
+const content = {
+  en: {
+    greeting: "Hi, I'm",
+    headline: 'Technology meets business.',
+    subtext:
+      'IT graduate with hands-on experience in AI automation, voice agents, and IT systems. Focused on building practical technology solutions that solve real business problems.',
+    pills: ['AI & Automation', 'IT Systems', 'Solution Engineering'],
+    viewProjects: 'View Projects →',
+    getInTouch: 'Get in Touch',
+    agentTitle: "Talk to Mathieu's AI Agent",
+    statusConnecting: 'Connecting microphone...',
+    statusLive: 'Live call — ask anything about me',
+    statusIdle: 'Powered by Retell AI',
+    badgeLive: 'Live',
+    badgeIdle: 'Voice AI',
+    startCall: '🎙️ Start Voice Call',
+    unmute: 'Unmute Mic',
+    mute: 'Mute Mic',
+    endCall: 'End Call',
+    quickPreview: 'Or quick text preview',
+    errMissingEnv: 'Missing Retell credentials in .env (restart npm run dev after adding them).',
+    errConnect: 'Could not connect. Check microphone permission or allowed domains.',
+    errStart: 'Failed to start voice call.',
+    prompts: [
+      {
+        id: 'why',
+        question: 'Why tech + business?',
+        answer:
+          'I started with IT systems and automation, then realized technology only matters when it solves a real business problem. I enjoy translating between technical architecture and concrete business value.',
+      },
+      {
+        id: 'autonia',
+        question: 'Tell me about Autonia',
+        answer:
+          'I built AI voice agents and Make.com workflows for small businesses—handling inbound calls, Notion CRM logging, and automated quotes—while also running outbound lead gen and cold email campaigns.',
+      },
+      {
+        id: 'next',
+        question: 'What are you looking for next?',
+        answer:
+          "I'm currently in the US building full English fluency while preparing for my next step: an apprenticeship role that bridges technology, AI automation, and business impact.",
+      },
+    ],
   },
-  {
-    id: 'autonia',
-    question: 'Tell me about Autonia',
-    answer:
-      'I built AI voice agents and Make.com workflows for small businesses—handling inbound calls, Notion CRM logging, and automated quotes—while also running outbound lead gen and cold email campaigns.',
+  fr: {
+    greeting: 'Bonjour, je suis',
+    headline: 'Quand la tech rencontre le business.',
+    subtext:
+      "Diplômé en informatique avec une expérience concrète en automatisation IA, agents vocaux et systèmes IT. Orienté solutions pragmatiques pour répondre à de vrais enjeux métier.",
+    pills: ['IA & Automatisation', 'Systèmes IT', 'Avant-Vente & Solutions'],
+    viewProjects: 'Voir les projets →',
+    getInTouch: 'Me contacter',
+    agentTitle: "Parler à l'agent IA de Mathieu",
+    statusConnecting: 'Connexion au micro...',
+    statusLive: 'Appel en cours — posez vos questions',
+    statusIdle: 'Propulsé par Retell AI',
+    badgeLive: 'En direct',
+    badgeIdle: 'IA Vocale',
+    startCall: "🎙️ Démarrer l'appel vocal",
+    unmute: 'Réactiver le micro',
+    mute: 'Couper le micro',
+    endCall: "Terminer l'appel",
+    quickPreview: 'Ou aperçu texte rapide',
+    errMissingEnv: 'Identifiants Retell manquants dans .env (redémarrez npm run dev après ajout).',
+    errConnect: "Connexion impossible. Vérifiez l'accès au micro ou les domaines autorisés.",
+    errStart: "Impossible de démarrer l'appel vocal.",
+    prompts: [
+      {
+        id: 'why',
+        question: 'Pourquoi tech + business ?',
+        answer:
+          "J'ai commencé par les systèmes IT et l'automatisation avant de réaliser que la technologie n'a de valeur que lorsqu'elle résout un vrai problème métier. J'aime faire le pont entre architecture technique et impact business.",
+      },
+      {
+        id: 'autonia',
+        question: "Parle-moi d'Autonia",
+        answer:
+          "J'ai conçu des agents vocaux IA et des workflows Make.com pour des PME — gestion d'appels entrants, CRM Notion et génération de devis — tout en pilotant l'acquisition outbound et les campagnes de cold emailing.",
+      },
+      {
+        id: 'next',
+        question: 'Que recherches-tu ensuite ?',
+        answer:
+          "Actuellement aux États-Unis pour perfectionner mon anglais, je prépare ma prochaine étape : une alternance en Master mêlant IA, cloud, avant-vente et impact business.",
+      },
+    ],
   },
-  {
-    id: 'next',
-    question: 'What are you looking for next?',
-    answer:
-      "I'm currently in the US building full English fluency while preparing for my next step: an apprenticeship role that bridges technology, AI automation, and business impact.",
-  },
-];
+};
 
 const Hero = ({ isLight }) => {
-  const [selectedPrompt, setSelectedPrompt] = useState(agentPrompts[0]);
+  const { lang } = useLanguage();
+  const t = content[lang] || content.en;
+
+  const [selectedPromptId, setSelectedPromptId] = useState('why');
   const [callStatus, setCallStatus] = useState('idle'); // idle | connecting | live
   const [isMuted, setIsMuted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const callRef = useRef(null);
+
+  const selectedPrompt =
+    t.prompts.find((p) => p.id === selectedPromptId) || t.prompts[0];
 
   const startVoiceCall = () => {
     setErrorMsg('');
@@ -37,7 +112,7 @@ const Hero = ({ isLight }) => {
     const agentId = import.meta.env.VITE_RETELL_AGENT_ID;
 
     if (!publicKey || !agentId) {
-      setErrorMsg('Missing Retell credentials in .env (restart npm run dev after adding them).');
+      setErrorMsg(t.errMissingEnv);
       return;
     }
 
@@ -62,7 +137,7 @@ const Hero = ({ isLight }) => {
           },
           onError: (err) => {
             console.error('Retell call error:', err);
-            setErrorMsg('Could not connect. Check microphone permission or allowed domains.');
+            setErrorMsg(t.errConnect);
             setCallStatus('idle');
             callRef.current = null;
           },
@@ -71,7 +146,7 @@ const Hero = ({ isLight }) => {
       callRef.current = call;
     } catch (err) {
       console.error(err);
-      setErrorMsg('Failed to start voice call.');
+      setErrorMsg(t.errStart);
       setCallStatus('idle');
     }
   };
@@ -128,21 +203,19 @@ const Hero = ({ isLight }) => {
             transition={{ duration: 0.7 }}
           >
             <h1 className={`${styles.heroHeadText} ${isLight ? '!text-slate-900' : '!text-white'}`}>
-              Hi, I'm <span className="text-[#0052FF]">Mathieu</span>
+              {t.greeting} <span className="text-[#0052FF]">Mathieu</span>
             </h1>
 
             <h2 className={`${isLight ? 'text-slate-900' : 'text-white'} text-2xl sm:text-4xl font-bold mt-3`}>
-              Technology meets business.
+              {t.headline}
             </h2>
 
             <p className={`${styles.heroSubText} mt-5 ${isLight ? 'text-slate-600' : 'text-white-100'} max-w-2xl`}>
-              IT graduate with hands-on experience in AI automation, voice agents,
-              and IT systems. Focused on building practical technology solutions
-              that solve real business problems.
+              {t.subtext}
             </p>
 
             <div className="flex flex-wrap gap-3 mt-7">
-              {['AI & Automation', 'IT Systems', 'Solution Engineering'].map((item) => (
+              {t.pills.map((item) => (
                 <span
                   key={item}
                   className="text-[#0052FF] border border-[#0052FF]/50 rounded-full px-4 py-1.5 text-sm font-medium"
@@ -158,7 +231,7 @@ const Hero = ({ isLight }) => {
                 onClick={() => scrollTo('projects')}
                 className="px-6 py-3 rounded-xl bg-[#0052FF] hover:bg-[#0040CC] text-white text-sm font-semibold transition-colors cursor-pointer shadow-sm"
               >
-                View Projects →
+                {t.viewProjects}
               </button>
 
               <button
@@ -170,7 +243,7 @@ const Hero = ({ isLight }) => {
                     : 'bg-[#111827]/80 text-white border-[#0052FF]/40 hover:border-[#0052FF]'
                 }`}
               >
-                Get in Touch
+                {t.getInTouch}
               </button>
             </div>
           </motion.div>
@@ -206,14 +279,14 @@ const Hero = ({ isLight }) => {
                 </div>
                 <div>
                   <p className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                    Talk to Mathieu's AI Agent
+                    {t.agentTitle}
                   </p>
                   <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     {callStatus === 'connecting'
-                      ? 'Connecting microphone...'
+                      ? t.statusConnecting
                       : isLive
-                      ? 'Live call — ask anything about me'
-                      : 'Powered by Retell AI'}
+                      ? t.statusLive
+                      : t.statusIdle}
                   </p>
                 </div>
               </div>
@@ -225,7 +298,7 @@ const Hero = ({ isLight }) => {
                     : 'bg-[#0052FF]/10 text-[#0052FF]'
                 }`}
               >
-                {isLive ? 'Live' : 'Voice AI'}
+                {isLive ? t.badgeLive : t.badgeIdle}
               </span>
             </div>
 
@@ -263,7 +336,7 @@ const Hero = ({ isLight }) => {
                   onClick={startVoiceCall}
                   className="w-full py-3 rounded-xl bg-[#0052FF] hover:bg-[#0040CC] text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  🎙️ Start Voice Call
+                  {t.startCall}
                 </button>
               ) : (
                 <>
@@ -277,14 +350,14 @@ const Hero = ({ isLight }) => {
                         : 'bg-[#030712] text-slate-200 border-slate-700'
                     }`}
                   >
-                    {isMuted ? 'Unmute Mic' : 'Mute Mic'}
+                    {isMuted ? t.unmute : t.mute}
                   </button>
                   <button
                     type="button"
                     onClick={endVoiceCall}
                     className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer"
                   >
-                    End Call
+                    {t.endCall}
                   </button>
                 </>
               )}
@@ -297,14 +370,14 @@ const Hero = ({ isLight }) => {
             {/* No-Mic Fallback Q&A */}
             <div className={`mt-5 pt-4 border-t ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
               <p className={`text-[11px] uppercase tracking-wider font-semibold mb-2.5 ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
-                Or quick text preview
+                {t.quickPreview}
               </p>
               <div className="flex flex-wrap gap-1.5 mb-3">
-                {agentPrompts.map((prompt) => (
+                {t.prompts.map((prompt) => (
                   <button
                     key={prompt.id}
                     type="button"
-                    onClick={() => setSelectedPrompt(prompt)}
+                    onClick={() => setSelectedPromptId(prompt.id)}
                     className={`text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
                       selectedPrompt.id === prompt.id
                         ? 'bg-[#0052FF] text-white border-[#0052FF]'

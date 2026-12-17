@@ -1,14 +1,71 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { styles } from '../styles';
+import { useLanguage } from '../context/LanguageContext';
 
-const CONTACT_EMAIL = 'caulfutymathieu@gmail.com'; // Replace with your email
-const LINKEDIN_URL = 'https://www.linkedin.com/in/caul-m'; // Replace with your exact URL
-const GITHUB_URL = 'https://github.com/mathieu-caulfuty'; // Replace with your exact URL
-const RESUME_PATH = '/Mathieu_Caulfuty_Resume.pdf'; // Put your PDF in the /public folder
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mjyrwvnp'; // Optional: Formspree URL
+const CONTACT_EMAIL = 'caulfutymathieu@gmail.com';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/caul-m';
+const GITHUB_URL = 'https://github.com/mathieu-caulfuty';
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mjyrwvnp';
+
+// Once you add a French PDF in /public, swap fr to '/Mathieu_Caulfuty_CV_FR.pdf'
+const RESUME_PATHS = {
+  en: '/Mathieu_Caulfuty_Resume.pdf',
+  fr: '/Mathieu_Caulfuty_Resume.pdf',
+};
+
+const content = {
+  en: {
+    eyebrow: 'Contact',
+    headline: 'Get in touch.',
+    subtitle:
+      'Open to conversations with recruiters, school admissions teams, and anyone curious about AI automation, systems engineering, or tech & business.',
+    directEmail: 'Direct Email',
+    copy: 'Copy',
+    copied: 'Copied!',
+    downloadCv: 'Download CV ↓',
+    formTitle: 'Send a quick note',
+    namePlaceholder: 'Your name',
+    emailPlaceholder: 'Your email',
+    messagePlaceholder: 'Write your message here...',
+    sending: 'Sending...',
+    send: 'Send Message',
+    sent: 'Sent! Thank you.',
+    error: 'Error—try direct email.',
+    mailtoSubject: (name) => `Message from ${name}`,
+    mailtoFrom: 'From',
+    footerBuilt: 'Built with React & Tailwind CSS.',
+    footerTagline: 'Technology meets business.',
+  },
+  fr: {
+    eyebrow: 'Contact',
+    headline: 'Entrons en contact.',
+    subtitle:
+      "Ouvert aux échanges avec les recruteurs, les équipes d'admission et toute personne intéressée par l'automatisation IA, l'ingénierie systèmes ou le pont entre tech et business.",
+    directEmail: 'E-mail direct',
+    copy: 'Copier',
+    copied: 'Copié !',
+    downloadCv: 'Télécharger le CV ↓',
+    formTitle: 'Envoyer un message rapide',
+    namePlaceholder: 'Votre nom',
+    emailPlaceholder: 'Votre e-mail',
+    messagePlaceholder: 'Écrivez votre message ici...',
+    sending: 'Envoi en cours...',
+    send: 'Envoyer le message',
+    sent: 'Envoyé ! Merci.',
+    error: "Erreur — utilisez l'e-mail direct.",
+    mailtoSubject: (name) => `Message de ${name}`,
+    mailtoFrom: 'De',
+    footerBuilt: 'Conçu avec React & Tailwind CSS.',
+    footerTagline: 'Quand la tech rencontre le business.',
+  },
+};
 
 const Contact = ({ isLight }) => {
+  const { lang } = useLanguage();
+  const t = content[lang] || content.en;
+  const resumePath = RESUME_PATHS[lang] || RESUME_PATHS.en;
+
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [copied, setCopied] = useState(false);
@@ -27,8 +84,8 @@ const Contact = ({ isLight }) => {
     e.preventDefault();
 
     if (!FORMSPREE_ENDPOINT) {
-      const subject = encodeURIComponent(`Message from ${form.name}`);
-      const body = encodeURIComponent(`From: ${form.name} (${form.email})\n\n${form.message}`);
+      const subject = encodeURIComponent(t.mailtoSubject(form.name));
+      const body = encodeURIComponent(`${t.mailtoFrom}: ${form.name} (${form.email})\n\n${form.message}`);
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
       return;
     }
@@ -70,14 +127,13 @@ const Contact = ({ isLight }) => {
         <div className="lg:col-span-6 space-y-6">
           <div>
             <p className="text-[#0052FF] text-sm uppercase tracking-wider font-semibold">
-              Contact
+              {t.eyebrow}
             </p>
             <h2 className={`${styles.sectionHeadText} ${isLight ? '!text-slate-900' : '!text-white'}`}>
-              Get in touch.
+              {t.headline}
             </h2>
             <p className={`mt-4 leading-7 ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
-              Open to conversations with recruiters, school admissions teams, and
-              anyone curious about AI automation, systems engineering, or tech & business.
+              {t.subtitle}
             </p>
           </div>
 
@@ -92,7 +148,7 @@ const Contact = ({ isLight }) => {
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs uppercase tracking-wider text-[#0052FF] font-semibold">
-                  Direct Email
+                  {t.directEmail}
                 </p>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
@@ -112,7 +168,7 @@ const Contact = ({ isLight }) => {
                     : 'bg-[#030712] text-slate-300 border-slate-700 hover:border-[#0052FF]'
                 }`}
               >
-                {copied ? 'Copied!' : 'Copy'}
+                {copied ? t.copied : t.copy}
               </button>
             </div>
 
@@ -139,7 +195,7 @@ const Contact = ({ isLight }) => {
                 GitHub →
               </a>
               <a
-                href={RESUME_PATH}
+                href={resumePath}
                 download
                 className={`px-4 py-2.5 text-sm font-semibold rounded-xl border transition-colors ${
                   isLight
@@ -147,7 +203,7 @@ const Contact = ({ isLight }) => {
                     : 'bg-[#030712]/70 text-slate-200 border-slate-700 hover:border-[#0052FF] hover:text-white'
                 }`}
               >
-                Download CV ↓
+                {t.downloadCv}
               </a>
             </div>
           </div>
@@ -162,7 +218,7 @@ const Contact = ({ isLight }) => {
           }`}
         >
           <p className={`text-sm font-bold mb-4 ${isLight ? 'text-slate-900' : 'text-white'}`}>
-            Send a quick note
+            {t.formTitle}
           </p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -172,7 +228,7 @@ const Contact = ({ isLight }) => {
                 required
                 value={form.name}
                 onChange={handleChange}
-                placeholder="Your name"
+                placeholder={t.namePlaceholder}
                 className={inputClass}
               />
               <input
@@ -181,7 +237,7 @@ const Contact = ({ isLight }) => {
                 required
                 value={form.email}
                 onChange={handleChange}
-                placeholder="Your email"
+                placeholder={t.emailPlaceholder}
                 className={inputClass}
               />
             </div>
@@ -192,7 +248,7 @@ const Contact = ({ isLight }) => {
               required
               value={form.message}
               onChange={handleChange}
-              placeholder="Write your message here..."
+              placeholder={t.messagePlaceholder}
               className={`${inputClass} resize-none`}
             />
 
@@ -202,14 +258,14 @@ const Contact = ({ isLight }) => {
                 disabled={status === 'sending'}
                 className="px-6 py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0040CC] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
               >
-                {status === 'sending' ? 'Sending...' : 'Send Message'}
+                {status === 'sending' ? t.sending : t.send}
               </button>
 
               {status === 'sent' && (
-                <p className="text-sm font-medium text-emerald-500">Sent! Thank you.</p>
+                <p className="text-sm font-medium text-emerald-500">{t.sent}</p>
               )}
               {status === 'error' && (
-                <p className="text-sm font-medium text-red-500">Error—try direct email.</p>
+                <p className="text-sm font-medium text-red-500">{t.error}</p>
               )}
             </div>
           </form>
@@ -221,8 +277,8 @@ const Contact = ({ isLight }) => {
           isLight ? 'border-slate-200 text-slate-500' : 'border-slate-800 text-slate-400'
         }`}
       >
-        <p>© {new Date().getFullYear()} Mathieu Caulfuty. Built with React & Tailwind CSS.</p>
-        <p>Technology meets business.</p>
+        <p>© {new Date().getFullYear()} Mathieu Caulfuty. {t.footerBuilt}</p>
+        <p>{t.footerTagline}</p>
       </footer>
     </section>
   );

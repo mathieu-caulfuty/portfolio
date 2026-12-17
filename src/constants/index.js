@@ -26,10 +26,10 @@ import {
   } from "../assets";
   
   export const navLinks = [
-    { id: 'about', title: 'About' },
-    { id: 'experience', title: 'Experience' },
-    { id: 'projects', title: 'Projects' },
-    { id: 'contact', title: 'Contact' },
+    { id: 'about', title: { en: 'About', fr: 'À propos' } },
+    { id: 'experience', title: { en: 'Experience', fr: 'Expérience' } },
+    { id: 'projects', title: { en: 'Projects', fr: 'Projets' } },
+    { id: 'contact', title: { en: 'Contact', fr: 'Contact' } },
   ];
   
   const services = [

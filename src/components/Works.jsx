@@ -1,9 +1,31 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { styles } from '../styles';
-import { projects } from '../constants/projects';
+import { getProjects } from '../constants/projects';
+import { useLanguage } from '../context/LanguageContext';
+
+const content = {
+  en: {
+    eyebrow: 'Projects',
+    headline: "Solutions I've built.",
+    subtitle:
+      'Click any project to explore the business problem, the value created, and the technical logic behind it.',
+    cta: 'View case study',
+  },
+  fr: {
+    eyebrow: 'Projets',
+    headline: "Des solutions que j'ai conçues.",
+    subtitle:
+      "Cliquez sur un projet pour découvrir le besoin métier, la valeur créée et l'architecture technique mise en place.",
+    cta: "Voir l'étude de cas",
+  },
+};
 
 const Works = ({ isLight }) => {
+  const { lang } = useLanguage();
+  const t = content[lang] || content.en;
+  const projects = getProjects(lang);
+
   return (
     <section id="projects" className="relative max-w-7xl mx-auto px-6 py-20">
       {/* Header */}
@@ -14,15 +36,15 @@ const Works = ({ isLight }) => {
         transition={{ duration: 0.6 }}
       >
         <p className="text-[#0052FF] text-sm uppercase tracking-wider font-semibold">
-          Projects
+          {t.eyebrow}
         </p>
 
         <h2 className={`${styles.sectionHeadText} ${isLight ? '!text-slate-900' : '!text-white'}`}>
-          Solutions I've built.
+          {t.headline}
         </h2>
 
         <p className={`mt-4 max-w-2xl text-[17px] leading-[30px] ${isLight ? 'text-slate-600' : 'text-secondary'}`}>
-          Click any project to explore the business problem, the value created, and the technical logic behind it.
+          {t.subtitle}
         </p>
       </motion.div>
 
@@ -79,7 +101,7 @@ const Works = ({ isLight }) => {
                 </div>
 
                 <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#0052FF]">
-                  <span>View case study</span>
+                  <span>{t.cta}</span>
                   <span className="transition-transform group-hover:translate-x-1">→</span>
                 </div>
               </div>
